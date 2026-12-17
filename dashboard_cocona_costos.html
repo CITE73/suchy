@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Cocona Azucarada</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🍹%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--cafe:#4A3000;--crema:#FFF9EA;--crema2:#FDF0CB;--gris:#FAF3E0;--borde:#EBDDB5;--txt:#33260F;--txt-s:#78683F;--verde:#1B5E20;--verde-lt:#E8F5E9;--azul:#0D47A1;--azul-lt:#E3F2FD;--rojo:#B71C1C;--oro:#E0A526}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--gris);color:var(--txt);min-height:100vh}
+header{background:linear-gradient(180deg,#FFF3C9,#FBE7A1);border-bottom:3px solid var(--oro);padding:14px 18px 10px}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px}
+.h-empresa{font-family:'DM Serif Display',serif;color:#7A4E00;font-size:18px}.h-sub{margin-top:3px;color:#6B5B3A;font-size:11px}
+.h-badge{background:#fff;border:1px solid var(--oro);color:#7A4E00;font-size:12px;padding:5px 12px;border-radius:20px;font-weight:600}
+.h-title{text-align:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(122,78,0,.25)}
+.h-title span{font-family:'DM Serif Display',serif;font-size:19px;color:var(--cafe);letter-spacing:.05em}
+.nav-mod{display:flex;gap:6px;padding:8px 12px;background:#F4D77A;justify-content:center;flex-wrap:wrap}
+.nav-mod a{background:#fff;color:#7A4E00;border:1px solid var(--oro);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;text-decoration:none}
+.nav-mod a.activo{background:#E8A817;color:#2E1F00;border-color:#B8860B}
+.wrap{padding:14px 16px;max-width:900px;margin:0 auto}
+.filtros{background:#fff;border-radius:12px;border:1px solid var(--borde);padding:14px;margin-bottom:14px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.field-inline{display:flex;flex-direction:column;gap:3px}.field-inline label{font-size:11px;color:var(--txt-s);font-weight:500}
+.field-inline select{border:1px solid var(--borde);border-radius:7px;padding:7px 10px;font-size:13px;font-family:inherit;background:#FFFDF5;color:var(--txt);font-weight:500}
+.btn-act{background:#E8A817;color:#2E1F00;border:none;border-radius:8px;padding:9px 18px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.sec-title{font-family:'DM Serif Display',serif;font-size:15px;color:#7A4E00;margin:6px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--crema2)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.kpi{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid var(--borde)}
+.kpi-l{font-size:10px;color:var(--txt-s);margin-bottom:4px;font-weight:500}.kpi-v{font-size:26px;font-weight:600;color:var(--cafe);line-height:1}.kpi-u{font-size:10px;color:var(--txt-s);margin-top:3px}
+.kpi.ok{border-color:var(--verde);background:var(--verde-lt)}.kpi.info{border-color:var(--azul);background:var(--azul-lt)}.kpi-v.verde{color:var(--verde)}.kpi-v.azul{color:var(--azul)}
+.card{background:var(--crema);border-radius:14px;border:1px solid var(--borde);padding:16px;margin-bottom:12px}
+.chart-label{font-size:10px;font-weight:600;color:var(--txt-s);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.chart-wrap{position:relative;width:100%}.chart-wrap canvas{max-height:260px}
+.cost-row{display:grid;grid-template-columns:130px 1fr 100px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.cost-bar{height:12px;background:var(--crema2);border-radius:6px;overflow:hidden}.cost-bar i{display:block;height:100%;background:#E8A817;border-radius:6px}
+.cost-row b{text-align:right;font-weight:600}.cost-row em{font-style:normal;color:var(--txt-s);font-size:11px;margin-left:4px}
+.tabla{background:#fff;border-radius:12px;border:1px solid var(--borde);padding:14px;margin-bottom:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:#F2D06B;color:var(--cafe);padding:7px 8px;text-align:left;font-weight:600;font-size:10px}
+td{padding:7px 8px;border-bottom:1px solid #F0E8DC}tr:last-child td{border:none}tr:nth-child(even) td{background:#FFFBF0}
+.estado-carga{text-align:center;padding:40px;color:var(--txt-s);font-size:13px}
+.spinner{display:inline-block;width:24px;height:24px;border:3px solid var(--borde);border-top-color:var(--cafe);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:8px}@keyframes spin{to{transform:rotate(360deg)}}
+.sin-datos{text-align:center;padding:30px;color:var(--txt-s);font-size:12px;font-style:italic}
+.aviso{font-size:11px;color:var(--txt-s);background:var(--crema2);border:1px solid var(--borde);border-radius:8px;padding:8px 12px;margin-bottom:10px;line-height:1.5}
+.pag{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--txt-s)}
+.pag button{background:#fff;border:1px solid var(--oro);color:#7A4E00;border-radius:8px;padding:6px 12px;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit}.pag button:disabled{opacity:.4}
+@media(max-width:600px){.kpi-v{font-size:20px}.cost-row{grid-template-columns:100px 1fr 90px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-top">
+    <div><div class="h-empresa" id="h-empresa">SUCHY</div><div class="h-sub">Producido en CITEagroindustrial Huallaga</div></div>
+    <span class="h-badge" id="badge-datos">● Cargando...</span>
+  </div>
+  <div class="h-title"><span>DASHBOARD DE COSTOS · COCONA AZUCARADA</span></div>
+</header>
+<nav class="nav-mod">
+  <a href="asistente_produccion_cocona.html">🍹 Costos de producción</a>
+  <a href="dashboard_cocona_costos.html" class="activo">📊 Dashboard costos</a>
+</nav>
+
+<div class="wrap">
+  <div class="filtros">
+    <div class="field-inline"><label>Mes</label><select id="sel-mes"></select></div>
+    <div class="field-inline"><label>Año</label><select id="sel-anio"></select></div>
+    <button class="btn-act" onclick="aplicarFiltros()">Actualizar</button>
+  </div>
+  <div class="estado-carga" id="estado-carga"><div class="spinner"></div><div>Cargando datos desde Google Sheets...</div></div>
+
+  <div id="contenido" style="display:none">
+    <div class="sec-title" id="titulo-mes">Resumen del mes</div>
+    <div class="kpi-grid">
+      <div class="kpi ok"><div class="kpi-l">Ingreso estimado</div><div class="kpi-v verde" id="kpi-ingreso">—</div><div class="kpi-u">sin IGV</div></div>
+      <div class="kpi ok"><div class="kpi-l">Utilidad total</div><div class="kpi-v verde" id="kpi-util">—</div><div class="kpi-u">del mes</div></div>
+      <div class="kpi info"><div class="kpi-l">Capital invertido</div><div class="kpi-v azul" id="kpi-cap">—</div><div class="kpi-u">del mes</div></div>
+      <div class="kpi"><div class="kpi-l">Costo por kg de producto</div><div class="kpi-v" id="kpi-ckg">—</div><div class="kpi-u" id="kpi-kg">—</div></div>
+    </div>
+
+    <div class="sec-title">¿En qué se gasta?</div>
+    <div class="card"><div id="lista-costos"></div></div>
+
+    <div class="sec-title">¿Qué etapa del proceso cuesta más?</div>
+    <div class="card"><div id="lista-etapas"></div>
+      <div class="aviso" style="margin:10px 0 0">Costo ABC por etapa: insumos y tarifa CITE donde se usan; la administración se reparte por horas-hombre.</div></div>
+
+    <div class="sec-title">📊 Análisis del mes seleccionado</div>
+    <div class="aviso">El costo fijo mensual (administración: jefe de planta, marketing y contabilidad) es <b>uno solo</b>: cada lote paga la parte que le toca según los kg del mes (nunca más de 1 mes).</div>
+    <div class="card"><div class="chart-label">Costo por unidad (S/) por lote</div><div class="chart-wrap"><canvas id="chart-costo-lote"></canvas></div></div>
+    <div class="card"><div class="chart-label">Capital total invertido por lote (S/)</div><div class="chart-wrap"><canvas id="chart-capital-lote"></canvas></div></div>
+    <div class="tabla"><div class="chart-label">Detalle de lotes del mes</div><div id="tabla-lotes"></div></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--crema2)">
+      <div class="sec-title" id="titulo-anual" style="margin:0;border:none;padding:0">📈 Histórico anual</div>
+      <div class="field-inline"><label>Año histórico</label><select id="sel-anio-hist" onchange="renderHistoricoSel()"></select></div>
+    </div>
+    <div class="card"><div class="chart-label">Kg de producto por mes</div><div class="chart-wrap"><canvas id="chart-hist-kg"></canvas></div></div>
+    <div class="card"><div class="chart-label">Costo por kg de producto por mes (S/)</div><div class="chart-wrap"><canvas id="chart-hist-costo"></canvas></div></div>
+    <div class="card"><div class="chart-label">Utilidad estimada por mes (S/)</div><div class="chart-wrap"><canvas id="chart-hist-util"></canvas></div></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG — la URL debe ser la MISMA que en el asistente
+// ══════════════════════════════════════════
+const CFG = {
+  EMPRESA:         'SUCHY',
+  APPS_SCRIPT_URL: 'PEGAR_URL_DEPLOY_AQUI',
+};
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESES_C = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const ETAPAS_N = { rec:'Recepción', sel:'Selección', lav:'Lavado y acondicionamiento', esc:'Escaldado', dsp:'Despulpado', for:'Formulación y mezclado', tra:'Tratamiento térmico', env:'Envasado y enfriamiento', alm:'Almacenamiento' };
+const C_AMBAR = '#E8A817', C_VERDE = '#1B5E20', C_ROJO = '#B71C1C', C_ORO = '#C8860A', C_GRIS = '#DDD0C0';
+let todos = [], charts = {}, datosMes = [], tabPag = 0; const POR_PAG = 5;
+
+function pick(r, ...names) { const ks = Object.keys(r); for (const n of names) { const k = ks.find(x => x.toLowerCase() === n.toLowerCase()); if (k !== undefined) return r[k]; } }
+function limpiar(v) { return typeof v === 'number' ? v : typeof v === 'string' ? (parseFloat(v.replace(/,/g, '')) || 0) : 0; }
+function parsear(r) {
+  const f = String(pick(r, 'fecha_proceso') ?? ''); let mes, anio;
+  if (f.includes('/')) { const p = f.split('/'); mes = parseInt(p[1]); anio = parseInt(p[2]); } else { const d = new Date(f); mes = d.getMonth() + 1; anio = d.getFullYear(); }
+  if (isNaN(mes) || isNaN(anio)) { mes = 0; anio = 0; }
+  let etapas = []; try { etapas = JSON.parse(String(pick(r, 'abc_etapas') || '[]')); } catch (e) {}
+  return {
+    lote: String(pick(r, 'lote') ?? ''), fecha_str: f, mes, anio,
+    kg: limpiar(pick(r, 'materia_prima_kg')), pres: String(pick(r, 'presentacion') ?? ''), kgProd: limpiar(pick(r, 'producto_terminado')),
+    unidades: limpiar(pick(r, 'unidades_producidas')), costo_und: limpiar(pick(r, 'costo_und_prod')), capital: limpiar(pick(r, 'capital_trabajo')),
+    precio_venta: limpiar(pick(r, 'precio_venta_und')), utilidad: limpiar(pick(r, 'utilidad_soles')), ingreso: limpiar(pick(r, 'ingreso_soles')),
+    c_mp: limpiar(pick(r, 'costo_mp')), c_ins: limpiar(pick(r, 'costo_insumos')), c_emp: limpiar(pick(r, 'costo_emp')), c_cite: limpiar(pick(r, 'costo_cite')), c_adm: limpiar(pick(r, 'costo_admin')),
+    etapas,
+  };
+}
+
+async function cargarDatos() {
+  try {
+    if (CFG.APPS_SCRIPT_URL.includes('PEGAR_URL')) throw new Error('Configura CFG.APPS_SCRIPT_URL');
+    const json = await (await fetch(`${CFG.APPS_SCRIPT_URL}?action=datos`)).json();
+    if (json.status !== 'ok') throw new Error(json.mensaje || 'Error desconocido');
+    todos = json.datos.map(parsear);
+    const anios = [...new Set(todos.map(r => r.anio).filter(a => a > 0))].sort();
+    if (!anios.length) anios.push(new Date().getFullYear());
+    ['sel-anio', 'sel-anio-hist'].forEach(id => { document.getElementById(id).innerHTML = anios.map(a => `<option value="${a}"${a === new Date().getFullYear() ? ' selected' : ''}>${a}</option>`).join(''); });
+    document.getElementById('sel-mes').innerHTML = MESES.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+    document.getElementById('sel-mes').value = new Date().getMonth() + 1;
+    setText('badge-datos', `● ${todos.length} lotes`);
+    document.getElementById('estado-carga').style.display = 'none';
+    document.getElementById('contenido').style.display = 'block';
+    aplicarFiltros();
+  } catch (err) {
+    document.getElementById('estado-carga').innerHTML = `<div style="color:var(--rojo)">⚠️ Error al cargar datos<br><small>${err.message}</small><br><br><small>Verifica que el Apps Script esté desplegado como aplicación web (acceso: cualquier usuario).</small></div>`;
+    setText('badge-datos', '● Error');
+  }
+}
+
+function aplicarFiltros() {
+  const mes = parseInt(document.getElementById('sel-mes').value), anio = parseInt(document.getElementById('sel-anio').value);
+  datosMes = todos.filter(r => r.mes === mes && r.anio === anio);
+  setText('titulo-mes', `Resumen de ${MESES[mes - 1]} ${anio}`);
+  renderKPIs(datosMes); renderEtapas(datosMes); renderCostoLote(); renderCapitalLote(); tabPag = 0; renderTabla(); renderHistoricoSel();
+}
+const sum = (a, k) => a.reduce((s, r) => s + (r[k] || 0), 0);
+
+function renderKPIs(d) {
+  setText('kpi-ingreso', 'S/ ' + fmt(sum(d, 'ingreso'), 0)); setText('kpi-util', 'S/ ' + fmt(sum(d, 'utilidad'), 0)); setText('kpi-cap', 'S/ ' + fmt(sum(d, 'capital'), 0));
+  const kg = sum(d, 'kgProd');
+  setText('kpi-ckg', kg > 0 ? 'S/ ' + fmt(sum(d, 'capital') / kg) : '—'); setText('kpi-kg', `${fmt(kg, 0)} kg · ${d.length} lote${d.length === 1 ? '' : 's'}`);
+  const rubros = [['Cocona fresca', 'c_mp'], ['Azúcar y aditivos', 'c_ins'], ['Envases', 'c_emp'], ['Tarifa CITE', 'c_cite'], ['Administración', 'c_adm']]
+    .map(([n, k]) => [n, sum(d, k)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const tot = rubros.reduce((t, x) => t + x[1], 0);
+  document.getElementById('lista-costos').innerHTML = rubros.length
+    ? rubros.map(([n, v]) => `<div class="cost-row"><span>${n}</span><div class="cost-bar"><i style="width:${(v / rubros[0][1] * 100).toFixed(0)}%"></i></div><b>S/ ${fmt(v, 0)}<em>${(v / tot * 100).toFixed(0)}%</em></b></div>`).join('')
+    : '<div class="aviso" style="margin:0">Aún no hay costos registrados en este mes.</div>';
+}
+function renderEtapas(d) {
+  const acc = {};
+  d.forEach(r => (r.etapas || []).forEach(([id, ins, cite, adm]) => { acc[id] = (acc[id] || 0) + (+ins || 0) + (+cite || 0) + (+adm || 0); }));
+  const rows = Object.entries(acc).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), tot = rows.reduce((t, x) => t + x[1], 0);
+  document.getElementById('lista-etapas').innerHTML = rows.length
+    ? rows.map(([id, v]) => `<div class="cost-row"><span>${ETAPAS_N[id] || id}</span><div class="cost-bar"><i style="width:${(v / rows[0][1] * 100).toFixed(0)}%"></i></div><b>S/ ${fmt(v, 0)}<em>${(v / tot * 100).toFixed(0)}%</em></b></div>`).join('')
+    : '<div class="aviso" style="margin:0">Aún no hay lotes con desglose por etapa en este mes.</div>';
+}
+
+function destruir(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+function vacio(id, si) { const c = document.getElementById(id), w = c.parentElement; c.style.display = si ? 'none' : ''; const m = w.querySelector('.sin-datos'); if (m) m.remove(); if (si) { const x = document.createElement('div'); x.className = 'sin-datos'; x.textContent = 'Sin datos para el período seleccionado'; w.appendChild(x); } }
+function renderCostoLote() {
+  destruir('chart-costo-lote'); vacio('chart-costo-lote', !datosMes.length); if (!datosMes.length) return;
+  const v = datosMes.map(r => r.costo_und);
+  charts['chart-costo-lote'] = new Chart(document.getElementById('chart-costo-lote'), { type: 'bar',
+    data: { labels: datosMes.map((r, i) => `Lote ${i + 1}`), datasets: [
+      { label: 'Costo/und (S/)', data: v, backgroundColor: C_AMBAR + 'DD', borderRadius: 6, borderSkipped: false, order: 2 },
+      { label: 'Comportamiento', data: v, type: 'line', borderColor: C_ROJO, borderWidth: 2, pointBackgroundColor: C_ROJO, pointRadius: 4, fill: false, tension: .35, order: 1 }] },
+    options: { responsive: true, layout: { padding: { top: 22 } }, plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 12 } }, tooltip: { callbacks: { title: it => { const r = datosMes[it[0].dataIndex]; return `${r.lote} · ${r.pres}`; }, label: c => `S/ ${fmt(c.parsed.y)} por unidad` } } },
+      scales: { x: { grid: { display: false }, ticks: { font: { size: 10 } } }, y: { grid: { color: '#EDE0CF' }, ticks: { font: { size: 10 }, callback: x => 'S/ ' + fmt(x) } } } },
+    plugins: [etiquetas('S/')] });
+}
+function renderCapitalLote() {
+  destruir('chart-capital-lote'); vacio('chart-capital-lote', !datosMes.length); if (!datosMes.length) return;
+  charts['chart-capital-lote'] = new Chart(document.getElementById('chart-capital-lote'), { type: 'bar',
+    data: { labels: datosMes.map((r, i) => `Lote ${i + 1}`), datasets: [{ label: 'Capital (S/)', data: datosMes.map(r => r.capital), backgroundColor: C_AMBAR, borderRadius: 6, borderSkipped: false }] },
+    options: { responsive: true, layout: { padding: { top: 22 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { title: it => { const r = datosMes[it[0].dataIndex]; return `${r.lote} · ${r.pres}`; }, label: c => `S/ ${fmt(c.parsed.y)}` } } },
+      scales: { x: { grid: { display: false }, ticks: { font: { size: 10 } } }, y: { beginAtZero: true, grid: { color: '#EDE0CF' }, ticks: { font: { size: 10 }, callback: x => 'S/ ' + fmt(x, 0) } } } },
+    plugins: [etiquetas('S/')] });
+}
+function renderTabla() {
+  const c = document.getElementById('tabla-lotes');
+  if (!datosMes.length) { c.innerHTML = '<div class="sin-datos">Sin lotes registrados en este mes.</div>'; return; }
+  let h = '<table><tr><th>Lote</th><th>Fecha</th><th>Pres.</th><th>Kg fruta</th><th>Kg prod.</th><th>Unid.</th><th>Costo/und</th><th>Precio/und</th><th>Capital</th><th>Utilidad</th></tr>';
+  datosMes.slice(tabPag * POR_PAG, (tabPag + 1) * POR_PAG).forEach(r => {
+    h += `<tr><td style="font-weight:600;font-size:10px">${r.lote}</td><td>${r.fecha_str}</td><td>${r.pres}</td><td>${fmt(r.kg, 0)}</td><td>${fmt(r.kgProd, 1)}</td><td>${fmtInt(r.unidades)}</td><td>S/ ${fmt(r.costo_und)}</td><td>S/ ${fmt(r.precio_venta)}</td><td>S/ ${fmt(r.capital)}</td><td>S/ ${fmt(r.utilidad)}</td></tr>`;
+  });
+  h += '</table>'; const pags = Math.ceil(datosMes.length / POR_PAG);
+  if (pags > 1) h += `<div class="pag"><button ${tabPag <= 0 ? 'disabled' : ''} onclick="tabIr(-1)">‹ Anteriores</button><span>${tabPag * POR_PAG + 1}–${Math.min(datosMes.length, (tabPag + 1) * POR_PAG)} de ${datosMes.length}</span><button ${tabPag >= pags - 1 ? 'disabled' : ''} onclick="tabIr(1)">Siguientes ›</button></div>`;
+  c.innerHTML = h;
+}
+function tabIr(d) { tabPag = Math.max(0, tabPag + d); renderTabla(); }
+
+function renderHistoricoSel() {
+  const a = parseInt(document.getElementById('sel-anio-hist').value), d = todos.filter(r => r.anio === a);
+  setText('titulo-anual', `📈 Histórico anual — ${a}`);
+  const pm = Array.from({ length: 12 }, (_, i) => { const l = d.filter(r => r.mes === i + 1), kg = sum(l, 'kgProd'); return { n: l.length, kg, costo: kg > 0 ? sum(l, 'capital') / kg : 0, util: sum(l, 'utilidad') }; });
+  const g = (id, label, vals, color, pref, dec) => {
+    destruir(id); const curva = pm.map((m, i) => m.n > 0 ? +vals[i].toFixed(dec) : null);
+    charts[id] = new Chart(document.getElementById(id), { type: 'bar',
+      data: { labels: MESES_C, datasets: [
+        { label, data: vals.map(v => +v.toFixed(dec)), backgroundColor: pm.map(m => m.n > 0 ? color : C_GRIS), borderRadius: 5, borderSkipped: false, order: 2 },
+        { label: 'Comportamiento', data: curva, type: 'line', borderColor: C_ORO, borderWidth: 2, pointBackgroundColor: C_ORO, pointRadius: 4, fill: false, tension: .35, spanGaps: false, order: 1 }] },
+      options: { responsive: true, layout: { padding: { top: 22 } }, plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 12 } }, tooltip: { callbacks: { label: c => c.parsed.y ? (pref === 'kg' ? `${fmt(c.parsed.y, 0)} kg` : `S/ ${fmt(c.parsed.y)}`) : 'Sin producción' } } },
+        scales: { x: { grid: { display: false }, ticks: { font: { size: 10 } } }, y: { beginAtZero: true, grid: { color: '#EDE0CF' }, ticks: { font: { size: 9 }, callback: v => pref === 'kg' ? v + ' kg' : 'S/ ' + fmt(v, 0) } } } },
+      plugins: [etiquetas(pref, true)] });
+  };
+  g('chart-hist-kg', 'Kg de producto', pm.map(m => m.kg), '#6B3A1F', 'kg', 1);
+  g('chart-hist-costo', 'Costo/kg (S/)', pm.map(m => m.costo), C_AMBAR, 'S/', 2);
+  g('chart-hist-util', 'Utilidad (S/)', pm.map(m => m.util), C_VERDE, 'S/', 0);
+}
+
+function etiquetas(pref, hist = false) {
+  return { id: 'et_' + Math.random().toString(36).slice(2, 6), afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    chart.data.datasets.forEach((ds, di) => { if (ds.type === 'line') return;
+      chart.getDatasetMeta(di).data.forEach((bar, i) => { const v = ds.data[i]; if (!hist && !v) return;
+        ctx.save(); ctx.font = '600 10px DM Sans, sans-serif'; ctx.fillStyle = v ? '#2C1A0E' : '#BBB'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(!v ? '0' : pref === 'kg' ? fmt(v, 0) + ' kg' : 'S/ ' + fmt(v, pref === 'S/' && Math.abs(v) >= 100 ? 0 : 2), bar.x, bar.y - 3); ctx.restore(); }); });
+  } };
+}
+
+function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
+function fmt(n, d = 2) { if (n === undefined || n === null || isNaN(n)) return '—'; return Number(n).toLocaleString('es-PE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function fmtInt(n) { if (!n && n !== 0) return '—'; return Number(n).toLocaleString('es-PE'); }
+
+document.title = `Dashboard de Costos · Cocona Azucarada · ${CFG.EMPRESA}`;
+document.getElementById('h-empresa').textContent = CFG.EMPRESA;
+cargarDatos();
+</script>
+</body>
+</html>
