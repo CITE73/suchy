@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard SUCHY · Cocona</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header><h1>SUCHY · Dashboard</h1><p><a href="index.html">Bebida azucarada</a> · <a href="concentrado.html">Concentrado de cocona</a> · Dashboard</p></header>
+<main>
+  <div class="caja"><div class="campos">
+    <label>Producto<select id="f_prod"><option value="">Todos</option></select></label>
+    <label>Mes<select id="f_mes"><option value="">Todos</option><option value="rango">Periodo (desde / hasta)</option></select></label>
+    <label>Presentación<select id="f_pres"><option value="">Todas</option></select></label>
+  </div>
+  <div class="campos" id="rango" hidden><label>Desde<input type="date" id="f_des"></label><label>Hasta<input type="date" id="f_has"></label></div>
+  <p class="nota" id="estado">Cargando…</p></div>
+  <div id="vacio" class="caja" hidden>No hay lotes con estos filtros.</div>
+  <div id="cuerpo" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="caja"><h2>¿Cuánto produje de cada presentación?</h2><div id="prod"></div></div>
+    <div class="caja"><h2>¿Cuánto cuesta y a cuánto vendo?</h2><div id="precios"></div></div>
+    <div class="caja"><h2>Costo por mes</h2><div id="meses" class="columnas"></div></div>
+    <div class="caja"><h2 id="t_meta">Meta del mes</h2><div id="meta"></div></div>
+    <div class="caja"><h2>¿En qué se gasta?</h2><div id="gasto"></div></div>
+    <div class="caja"><h2>¿Qué etapa cuesta más?</h2><div id="etapa"></div></div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script>
+let TODO = [];
+const g = (r, k) => pick(r, k);
+function fechaISO(r) { // dd/mm/aaaa o ISO → aaaa-mm-dd
+  const f = String(g(r, 'fecha_proceso') || ''); const m = f.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; return f.slice(0, 10);
+}
+function normaliza(r) {
+  const n = k => +g(r, k) || 0;
+  let et = []; try { et = JSON.parse(g(r, 'abc_etapas') || '[]'); } catch (e) {}
+  return { lote: String(g(r, 'lote')), producto: String(g(r, 'producto') || 'bebida'), fecha: fechaISO(r), pres: String(g(r, 'presentacion') || ''),
+    kg: n('materia_prima_kg'), unid: n('unidades_producidas'), litros: n('presentacion_litros'), kgProd: n('producto_terminado'), costoUnd: n('costo_und_prod'),
+    capital: n('capital_trabajo'), fijo: n('costo_fijo'), pv: n('precio_venta_und'), pf: n('precio_final_und'), util: n('utilidad_soles'),
+    mp: n('costo_mp'), flete: n('costo_flete'), ins: n('costo_insumos'), emp: n('costo_emp'), cite: n('costo_cite'), adm: n('costo_admin'),
+    ingreso: n('ingreso_soles'), kgMes: n('kg_mes_base'), fijoMes: n('fijo_mes'), et };
+}
+async function cargar() {
+  let filas = [], origen = '';
+  if (sheetsConfigurado()) { try { filas = await leerDatosRemotos(); origen = 'Datos de Google Sheets.'; } catch (e) { origen = 'No se pudo leer Google Sheets; se muestran los lotes de este equipo.'; } }
+  else origen = 'Google Sheets no está conectado; se muestran los lotes de este equipo.';
+  if (!filas.length) filas = leerHist();
+  TODO = filas.map(normaliza).filter(r => r.lote);
+  $('estado').textContent = origen + ` ${TODO.length} lote(s).`;
+  const meses = [...new Set(TODO.map(r => r.fecha.slice(0, 7)))].sort().reverse();
+  $('f_mes').innerHTML = '<option value="">Todos</option><option value="rango">Periodo (desde / hasta)</option>' + meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('');
+  $('f_prod').innerHTML = '<option value="">Todos</option>' + Object.values(PRODUCTOS).map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+  $('f_pres').innerHTML = '<option value="">Todas</option>' + [...new Set(TODO.map(r => r.pres).filter(Boolean))].sort().map(p => `<option>${esc(p)}</option>`).join('');
+  if (meses[0]) $('f_mes').value = meses[0];
+  pintar();
+}
+function filtrados() {
+  const pr = $('f_prod').value, mes = $('f_mes').value, pres = $('f_pres').value, d = $('f_des').value, h = $('f_has').value;
+  return TODO.filter(r => (!pr || r.producto === pr) && (!pres || r.pres === pres) &&
+    (mes === 'rango' ? (!d || r.fecha >= d) && (!h || r.fecha <= h) : !mes || r.fecha.startsWith(mes)));
+}
+const prom = (a, k, w) => { const s = suma(a, w); return s > 0 ? a.reduce((t, r) => t + r[k] * r[w], 0) / s : 0; };
+const Lm0 = () => TODO.find(r => r.producto === ($('f_prod').value || 'bebida'));
+function pintar() {
+  $('rango').hidden = $('f_mes').value !== 'rango';
+  const L = filtrados(); $('vacio').hidden = L.length > 0; $('cuerpo').hidden = !L.length; if (!L.length) return;
+  const cap = suma(L, 'capital'), unid = suma(L, 'unid'), kg = suma(L, 'kg');
+  $('kpis').innerHTML = [['Lotes', N(L.length, 0)], ['Cocona procesada', N(kg, 0) + ' kg'], ['Gasto total', S(cap)], ['Costo promedio por unidad', S(unid ? cap / unid : 0)]]
+    .map(x => `<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+  // producción por presentación
+  const por = {}; L.forEach(r => { const k = (PRODUCTOS[r.producto]?.nombre || r.producto) + ' · ' + r.pres; por[k] = (por[k] || 0) + r.unid; });
+  const mxp = Math.max(...Object.values(por));
+  $('prod').innerHTML = Object.entries(por).sort((a, b) => b[1] - a[1]).map(([k, v]) => barra(esc(k), N(v, 0) + ' und.', v / mxp * 100)).join('');
+  // costo vs precio por unidad
+  const grp = {}; L.forEach(r => { const k = (PRODUCTOS[r.producto]?.nombre || r.producto) + ' · ' + r.pres; (grp[k] = grp[k] || []).push(r); });
+  $('precios').innerHTML = Object.entries(grp).map(([k, a]) => { const c = prom(a, 'costoUnd', 'unid'), v = prom(a, 'pv', 'unid');
+    return `<b>${esc(k)}</b>` + barra('Costo por unidad', S(c), v ? c / v * 100 : 100) + barra('Precio de venta', S(v), 100); }).join('<hr>');
+  // por mes
+  const pm = {}; L.forEach(r => { const m = r.fecha.slice(0, 7); pm[m] = (pm[m] || 0) + r.capital; });
+  const ms = Object.keys(pm).sort(), mxm = Math.max(...Object.values(pm));
+  $('meses').innerHTML = ms.map(m => `<div class="col"><div class="colbarra" style="height:${Math.max(4, pm[m] / mxm * 100)}px"></div><small>${S(pm[m]).replace('S/ ', '')}</small><small>${MESES[+m.slice(5)-1].slice(0, 3)}</small></div>`).join('');
+  // meta: kg del mes vs base mensual y fijos cubiertos
+  const base = (Lm0() || {}).kgMes || 1400, mesRef = $('f_mes').value && $('f_mes').value !== 'rango' ? $('f_mes').value : ms[ms.length - 1];
+  const Lm = TODO.filter(r => r.fecha.startsWith(mesRef) && r.producto === ($('f_prod').value || 'bebida'));
+  const kgm = suma(Lm, 'kg'), fijoCub = Lm.reduce((s, r) => s + r.fijo, 0), fijoMes = Math.max(0, ...Lm.map(r => r.fijoMes));
+  $('t_meta').textContent = `Meta del mes · Avance de ${nombreMes(mesRef)} (referencial)`;
+  $('meta').innerHTML = barra('Fruta procesada', `${N(kgm, 0)} de ${N(base, 0)} kg`, kgm / base * 100) +
+    (fijoMes ? barra('Gastos fijos cubiertos', `${S(fijoCub)} de ${S(fijoMes)}`, fijoCub / fijoMes * 100) : '');
+  // en qué se gasta
+  const tot = cap || 1, comp = [['Cocona', 'mp'], ['Flete', 'flete'], ['Insumos y agua', 'ins'], ['Envases', 'emp'], ['Tarifa CITE', 'cite'], ['Administración', 'adm']];
+  $('gasto').innerHTML = comp.map(([t, k]) => { const v = suma(L, k); return barra(t, `${S(v)} · ${N(v / tot * 100)}%`, v / tot * 100); }).join('');
+  // etapas ABC
+  const ab = {}; L.forEach(r => r.et.forEach(([id, i, c, a]) => { const k = (r.producto) + ':' + id; ab[k] = (ab[k] || 0) + i + c + a; }));
+  const ent = Object.entries(ab).sort((a, b) => b[1] - a[1]), mxe = ent.length ? ent[0][1] : 1;
+  $('etapa').innerHTML = ent.length ? ent.slice(0, 6).map(([k, v]) => barra((PRODUCTOS[k.split(':')[0]]?.prefijo ? PRODUCTOS[k.split(':')[0]].prefijo + ' · ' : '') + (NOMBRE_ETAPA[k] || k), S(v), v / mxe * 100)).join('') : '<p class="nota">Sin datos por etapa.</p>';
+}
+['f_prod', 'f_mes', 'f_pres', 'f_des', 'f_has'].forEach(i => $(i).addEventListener('change', pintar));
+cargar();
+</script>
+</body>
+</html>
