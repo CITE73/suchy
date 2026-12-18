@@ -25,7 +25,7 @@
 ## Reglas de costeo
 - Solo **Despulpado** y **Envasado** llevan tarifa CITE (S/ 1.10 y 0.50 por kg que entra); en el concentrado también **Concentración** (S/ 1.10). Esa tarifa incluye mano de obra, equipos, energía y EPP.
 - **Flete** S/ 0.10 por kg de fruta (ambos).
-- **Fijos**: bebida = jefe 2 000 + marketing 200 + contabilidad 100; concentrado = solo marketing 200. Se prorratean: kg del lote ÷ base mensual (1 400 kg), tope 1 mes.
+- **Fijos**: bebida = jefe 2 000 + marketing 200 + contabilidad 100; concentrado = solo marketing 200. Se prorratean en proporción: kg del lote ÷ base mensual (1 400 kg), sin tope (el mes se compone de varios lotes).
 - IGV 18% solo si el cliente está fuera de la Amazonía. Litros = kg. Unidades = parte entera.
 - Días de trabajo = horas-máquina ÷ 8 (redondeo arriba). La administración se reparte por etapa según horas-máquina.
 
